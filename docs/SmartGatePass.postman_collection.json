@@ -1,0 +1,528 @@
+{
+  "info": {
+    "name": "Smart Gate Pass System API (v1)",
+    "description": "Postman collection for testing the Smart Gate Pass System backend on localhost (http://127.0.0.1:8000).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "hod_token", "value": "" },
+    { "key": "principal_token", "value": "" },
+    { "key": "security_token", "value": "" },
+    { "key": "student_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "pass_id", "value": "" },
+    { "key": "qr_token", "value": "" },
+    { "key": "notification_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/health/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Authentication",
+      "item": [
+        {
+          "name": "Login (HOD)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.tokens) {",
+                  "  pm.collectionVariables.set('hod_token', json.data.tokens.access_token);",
+                  "  pm.collectionVariables.set('refresh_token', json.data.tokens.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hod@college.edu\",\n  \"password\": \"YourHodPassword\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login/"
+          }
+        },
+        {
+          "name": "Login (Principal)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.tokens) {",
+                  "  pm.collectionVariables.set('principal_token', json.data.tokens.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"principal@college.edu\",\n  \"password\": \"YourPrincipalPassword\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login/"
+          }
+        },
+        {
+          "name": "Login (Security)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.tokens) {",
+                  "  pm.collectionVariables.set('security_token', json.data.tokens.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"security@college.edu\",\n  \"password\": \"YourSecurityPassword\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login/"
+          }
+        },
+        {
+          "name": "Login (Student)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.tokens) {",
+                  "  pm.collectionVariables.set('student_token', json.data.tokens.access_token);",
+                  "  pm.collectionVariables.set('refresh_token', json.data.tokens.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@college.edu\",\n  \"password\": \"StudentPass123\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login/"
+          }
+        },
+        {
+          "name": "Me (Current User)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/v1/auth/me/"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/refresh/"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/logout/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Provisioning & Profiles",
+      "item": [
+        {
+          "name": "Create Student Account & ID (HOD Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{hod_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@college.edu\",\n  \"password\": \"StudentPass123\",\n  \"full_name\": \"Student One\",\n  \"student_code\": \"STU2026001\",\n  \"department\": \"CSE\",\n  \"academic_year\": \"3\",\n  \"phone\": \"9876543210\",\n  \"hostel_or_residence\": \"Block A\",\n  \"guardian_contact\": \"9876543211\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/students/"
+          }
+        },
+        {
+          "name": "List Students (HOD / Principal)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hod_token}}" }],
+            "url": "{{base_url}}/api/v1/students/"
+          }
+        },
+        {
+          "name": "Create Staff Account (HOD -> SECURITY, Principal -> HOD/SECURITY)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{principal_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"security2@college.edu\",\n  \"password\": \"SecurityPass123\",\n  \"full_name\": \"Gate Guard Two\",\n  \"role\": \"SECURITY\",\n  \"staff_code\": \"SEC002\",\n  \"phone\": \"9876500002\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/staff/"
+          }
+        },
+        {
+          "name": "List Staff (HOD / Principal)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{principal_token}}" }],
+            "url": "{{base_url}}/api/v1/staff/"
+          }
+        },
+        {
+          "name": "Student Own Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/v1/students/profile/"
+          }
+        },
+        {
+          "name": "Staff Own Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hod_token}}" }],
+            "url": "{{base_url}}/api/v1/staff/profile/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Gate Pass Applications",
+      "item": [
+        {
+          "name": "Submit Gate Pass Application (Student)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const now = new Date();",
+                  "const dep = new Date(now.getTime() + 5 * 60 * 1000).toISOString();",
+                  "const ret = new Date(now.getTime() + 4 * 60 * 60 * 1000).toISOString();",
+                  "pm.variables.set('dep_iso', dep);",
+                  "pm.variables.set('ret_iso', ret);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('pass_id', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Medical checkup at city clinic\",\n  \"destination\": \"City Clinic\",\n  \"category\": \"MEDICAL\",\n  \"departure_time\": \"{{dep_iso}}\",\n  \"expected_return_time\": \"{{ret_iso}}\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/gate-passes/"
+          }
+        },
+        {
+          "name": "List My Gate Passes (Student)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/v1/gate-passes/"
+          }
+        },
+        {
+          "name": "Gate Pass Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/v1/gate-passes/{{pass_id}}/"
+          }
+        },
+        {
+          "name": "Cancel Pending Gate Pass (Student)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Plans changed\"\n}" },
+            "url": "{{base_url}}/api/v1/gate-passes/{{pass_id}}/cancel/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. HOD & Principal Approvals",
+      "item": [
+        {
+          "name": "HOD Pending Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hod_token}}" }],
+            "url": "{{base_url}}/api/v1/approvals/hod/pending/"
+          }
+        },
+        {
+          "name": "HOD Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{hod_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"comment\": \"Approved by HOD\"\n}" },
+            "url": "{{base_url}}/api/v1/approvals/hod/{{pass_id}}/approve/"
+          }
+        },
+        {
+          "name": "HOD Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{hod_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Insufficient details\"\n}" },
+            "url": "{{base_url}}/api/v1/approvals/hod/{{pass_id}}/reject/"
+          }
+        },
+        {
+          "name": "Principal Pending Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{principal_token}}" }],
+            "url": "{{base_url}}/api/v1/approvals/principal/pending/"
+          }
+        },
+        {
+          "name": "Principal Approve (Activates QR Pass)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{principal_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"comment\": \"Final approval granted\"\n}" },
+            "url": "{{base_url}}/api/v1/approvals/principal/{{pass_id}}/approve/"
+          }
+        },
+        {
+          "name": "Principal Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{principal_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Class hours restriction\"\n}" },
+            "url": "{{base_url}}/api/v1/approvals/principal/{{pass_id}}/reject/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Issued Pass, QR & Security",
+      "item": [
+        {
+          "name": "Issued Pass Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/v1/passes/{{pass_id}}/"
+          }
+        },
+        {
+          "name": "Get Pass QR (JSON Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.qr_token) {",
+                  "  pm.collectionVariables.set('qr_token', json.data.qr_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/v1/passes/{{pass_id}}/qr/?output=json"
+          }
+        },
+        {
+          "name": "Get Pass QR (PNG Image)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/v1/passes/{{pass_id}}/qr/"
+          }
+        },
+        {
+          "name": "Security Verify Pass",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{security_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qr_token\": \"{{qr_token}}\",\n  \"gate_name\": \"Main Gate\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/security/verify/"
+          }
+        },
+        {
+          "name": "Security Record Exit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{security_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qr_token\": \"{{qr_token}}\",\n  \"gate_name\": \"Main Gate\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/security/exit/"
+          }
+        },
+        {
+          "name": "Security Record Return",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{security_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qr_token\": \"{{qr_token}}\",\n  \"gate_name\": \"Main Gate\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/security/return/"
+          }
+        },
+        {
+          "name": "List Security Events (Staff)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{security_token}}" }],
+            "url": "{{base_url}}/api/v1/security/events/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Notifications & Audit Logs",
+      "item": [
+        {
+          "name": "List My Notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.items && json.data.items.length > 0) {",
+                  "  pm.collectionVariables.set('notification_id', json.data.items[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/v1/notifications/"
+          }
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/v1/notifications/{{notification_id}}/read/"
+          }
+        },
+        {
+          "name": "List Audit Logs (HOD / Principal Only)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{principal_token}}" }],
+            "url": "{{base_url}}/api/v1/audit/logs/"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# Environment variables & local secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Logs & OS files
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# Django generated / local artifacts
+staticfiles/
+media/
+db.sqlite3

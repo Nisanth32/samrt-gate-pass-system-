@@ -1,0 +1,20 @@
+# Core Framework & API
+Django==6.1.4
+djangorestframework==3.18.3
+django-cors-headers==4.9.0
+
+# MongoDB Driver (Atlas SRV support via dnspython)
+pymongo==4.20.2
+dnspython==2.9.2
+
+# Authentication & Environment
+PyJWT==2.15.1
+python-dotenv==1.2.4
+
+# QR Code & Image Generation
+qrcode==8.2
+pillow==13.0.0
+
+# Testing & Local Verification (isolated mock DB support)
+mongomock==4.3.0
+pytest==9.2.0
