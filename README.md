@@ -1,93 +1,66 @@
-# Smart Gate Pass System — Backend
+# Indra Ganesan College of Engineering — Smart Gate Pass System
 
-A production-structured Django + Django REST Framework backend for a college **Smart Gate Pass System**, powered exclusively by **MongoDB Atlas via PyMongo** (no Django ORM, no SQLite/MySQL) with stateless **JWT authentication** and **cryptographically random QR pass verification**.
+Full-stack college Smart Gate Pass System organized into separate `backend/` and `frontend/` directories.
 
-> **Note on Project Root**: Because this workspace was initialized as the dedicated backend directory, `manage.py`, `config/`, `apps/`, `database/`, `common/`, `tests/`, and `docs/` reside directly in the workspace root rather than a nested `backend/` folder.
+## Repository Structure
 
----
-
-## Architecture Highlights
-
-- **Database**: MongoDB Atlas via `pymongo` (`database/mongodb.py`), using atomic `find_one_and_update` transitions for approvals and gate exit/return events.
-- **No ORM Data Layer**: `DATABASES = {}` in `config/settings.py`. Django ORM, Django Admin, ORM auth, and ORM sessions are disabled.
-- **Roles**: `STUDENT`, `HOD`, `PRINCIPAL`, `SECURITY`.
-- **Approval Workflow**: `PENDING_HOD` -> `PENDING_PRINCIPAL` -> `APPROVED` (with terminal states `REJECTED`, `CANCELLED`, `EXPIRED`).
-- **QR Pass Security**:
-  - Pass QR codes encode only an opaque cryptographically random token (`secrets.token_urlsafe(32)`), never PII or database credentials.
-  - Only the SHA-256 (or HMAC-SHA256 with `QR_TOKEN_PEPPER`) digest is stored in MongoDB (`pass_token_hash`).
-  - One approved pass permits one `EXIT` and one `RETURN` within the approved validity window.
-- **Audit & Notifications**: In-app notifications (with optional SMTP email delivery) and non-modifiable audit logs for all sensitive actions.
-
----
-
-## Prerequisites
-
-- **OS**: Windows (PowerShell)
-- **Python**: Python 3.12+ (verified on Python 3.15.2 via `py`)
-- **Database**: MongoDB Atlas cluster URI (or MongoDB server) for live operation
-
----
-
-## Setup & Installation (PowerShell)
-
-1. **Create and activate a virtual environment**:
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-   *(If script execution is restricted in PowerShell, you can run commands directly using `.\.venv\Scripts\python.exe` without activating.)*
-
-2. **Install dependencies**:
-   ```powershell
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
-
-3. **Configure environment variables**:
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-   Edit `.env` and set strong random secrets and your MongoDB Atlas connection string:
-   - `DJANGO_SECRET_KEY`
-   - `JWT_SIGNING_SECRET`
-   - `MONGODB_URI`
-   - `MONGODB_DB_NAME`
-
-4. **Create MongoDB indexes** (once `.env` points to your MongoDB Atlas cluster):
-   ```powershell
-   .\.venv\Scripts\python.exe manage.py ensure_indexes
-   ```
-
-5. **Bootstrap initial Staff accounts (`HOD`, `PRINCIPAL`, `SECURITY`)**:
-   ```powershell
-   .\.venv\Scripts\python.exe manage.py create_staff
-   ```
-   This command interactively prompts for role, email, full name, and a masked password (`getpass`).
-
-6. **Run the development server**:
-   ```powershell
-   .\.venv\Scripts\python.exe manage.py runserver
-   ```
-
----
-
-## Running Tests & Verification
-
-Automated tests run in complete isolation using `mongomock` (never touching production Atlas data):
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -v
+```text
+Gate-pass-system-official/
+├── backend/                     # Django + DRF + MongoDB Atlas (PyMongo) API
+│   ├── apps/
+│   │   ├── accounts/            # Auth, JWT, Email OTP password reset, staff CLI
+│   │   ├── approvals/           # HOD approval & direct QR pass issuance
+│   │   ├── audit/               # Immutable audit logs
+│   │   ├── gatepass/            # Gate pass applications, analytics & CSV export
+│   │   ├── notifications/       # In-app alerts, 5-min reminders, overdue alerts, SMTP
+│   │   ├── security/            # QR token verification, gate EXIT / RETURN logging
+│   │   ├── staff/               # Staff management
+│   │   └── students/            # Student profiles & Excel/CSV bulk import
+│   ├── common/                  # Shared exceptions, pagination, JSON responses, utils
+│   ├── config/                  # Django settings, env loader, root URLs
+│   ├── database/                # PyMongo client, indexes & repositories
+│   ├── docs/                    # API, architecture, DB schema & Postman collection
+│   ├── tests/                   # Automated pytest suite
+│   ├── .env.example
+│   ├── manage.py
+│   ├── pytest.ini
+│   ├── README.md
+│   └── requirements.txt
+├── frontend/                    # React + Vite monochrome institutional web app
+│   ├── public/
+│   │   └── igce-logo.jpg        # College logo
+│   ├── src/
+│   │   ├── components/          # Role portals (Student, HOD, Security, Principal) & OTP modal
+│   │   ├── services/
+│   │   │   └── api.js           # Axios client with JWT refresh interceptor
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── style.css
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── .gitignore                   # Root Git ignore rules (Python, Node, .env)
+└── README.md                    # Root project overview & quick start
 ```
 
-You can also run Django system checks:
+## Quick Start
 
+### 1. Backend
 ```powershell
-.\.venv\Scripts\python.exe manage.py check
+cd backend
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe manage.py ensure_indexes
+.\.venv\Scripts\python.exe manage.py create_staff
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8001
 ```
 
----
-
-## Documentation
-
-- [Architecture Overview](docs/architecture.md)
-- [MongoDB Database Schema & Indexes](docs/database-schema.md)
-- [REST API Endpoints & Postman Guide](docs/api-endpoints.md)
+### 2. Frontend
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
